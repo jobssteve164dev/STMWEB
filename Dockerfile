@@ -2,7 +2,7 @@ FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN npm ci --maxsockets=4 --fetch-retries=6 --fetch-timeout=900000
 COPY index.html tsconfig.json tsconfig.app.json tsconfig.node.json tsconfig.server.json vite.config.ts ./
 COPY src ./src
 COPY server ./server
@@ -14,7 +14,7 @@ FROM --platform=$TARGETPLATFORM node:22-alpine AS runtime
 ENV NODE_ENV=production
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm ci --omit=dev --maxsockets=4 --fetch-retries=6 --fetch-timeout=900000 && npm cache clean --force
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/dist-server ./dist-server
 COPY firmware-adapters ./firmware-adapters
